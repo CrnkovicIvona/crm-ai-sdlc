@@ -135,5 +135,9 @@ when connected. Production smoke is a **separate** category: it does
 not start a webServer, requires `SMOKE_BASE_URL`, and uses documented
 test accounts via `E2E_*` secrets. Run `npm run test:smoke`. CI:
 `.github/workflows/production-smoke.yml` after Production deploy
-(`deployment_status`) or `workflow_dispatch`. Missing `SMOKE_BASE_URL`
-or `E2E_*` is **FAIL**, not SKIPPED.
+(`deployment_status`) or `workflow_dispatch`; and
+`.github/workflows/daily-client-smoke.yml` daily at 06:15 UTC or on
+`workflow_dispatch`. The daily smoke logs in as ADMIN, creates a uniquely
+named client, checks the success message, and deletes that client. Missing
+`SMOKE_BASE_URL` or `E2E_*` is **FAIL**, not SKIPPED. The daily workflow
+uses the fixed Production URL and does not apply schema or migrations.

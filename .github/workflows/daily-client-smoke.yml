@@ -1,0 +1,40 @@
+name: Daily client smoke
+
+on:
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-client-smoke
+  cancel-in-progress: false
+
+jobs:
+  client-crud-smoke:
+    name: Production client create and delete
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run daily client CRUD smoke
+        env:
+          SMOKE_BASE_URL: https://crm-ai-sdlc.vercel.app
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+        run: npm run test:smoke -- tests/smoke/daily-client-crud.spec.ts --reporter=list
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-client-smoke-report
+          path: playwright-report/
+          if-no-files-found: ignore
